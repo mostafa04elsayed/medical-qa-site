@@ -46,20 +46,4 @@ It is **not a medical diagnostic or treatment tool**.
 
 ---
 
-## 📌 How to Run Locally
-```bash
-# 1. Clone the repository
-git clone https://github.com/USERNAME/medical-qa-site.git
-cd medical-qa-site
 
-# 2. Create virtual environment
-python -m venv .venv
-.\.venv\Scripts\activate  # (Windows)
-# source .venv/bin/activate (macOS/Linux)
-
-# 3. Install dependencies
-pip install -r requirements.txt
-pip install pyarrow   # required for parquet support
-
-# 4. Start the server
-uvicorn app:app --host 0.0.0.0 --port 8000 --reload
