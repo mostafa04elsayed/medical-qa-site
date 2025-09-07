@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سؤال طبي — أفضل إجابة</title>
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#1f7aff' }
+          },
+          boxShadow: {
+            glow: '0 0 0 3px rgba(31,122,255,.15)'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    .shimmer {
+      background: linear-gradient(90deg, rgba(0,0,0,0.06) 25%, rgba(0,0,0,0.12) 37%, rgba(0,0,0,0.06) 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <header class="mb-8">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+          سؤال طبي — <span class="text-primary">أفضل إجابة</span>
+        </h1>
+        <span class="text-sm text-gray-500 dark:text-gray-400">تعليمي فقط — Not medical advice</span>
+      </div>
+      <p class="mt-2 text-gray-600 dark:text-gray-300">اكتب سؤالك الطبي وسيقوم النظام باسترجاع أقرب إجابة موثّقة من قاعدة معارفك.</p>
+    </header>
+
+    <!-- Query Card -->
+    <section class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
+      <label for="q" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">السؤال</label>
+      <textarea id="q" rows="4" placeholder="مثال: عندي وش في ودني ودوخة، أعمل إيه؟"
+        class="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:border-primary focus:shadow-glow transition"></textarea>
+
+      <div class="mt-4 flex items-center gap-3">
+        <button id="ask" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white bg-primary hover:opacity-90 active:opacity-80 transition shadow-lg">
+          <svg id="iconSend" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+          <span id="btnText">إرسال</span>
+        </button>
+        <span class="text-xs text-gray-500 dark:text-gray-400">اختصار: Ctrl/⌘ + Enter</span>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="mt-8 hidden">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">الإجابة</h3>
+          <div id="answer" class="text-gray-800 dark:text-gray-100 whitespace-pre-wrap leading-7"></div>
+          <div class="mt-4 flex gap-3">
+            <button id="copyAns" class="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">نسخ الإجابة</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">تفاصيل المطابقة</h3>
+          <div class="mb-2 text-sm text-gray-500 dark:text-gray-400">أقرب سؤال في قاعدة المعرفة:</div>
+          <div id="matchedQ" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-700"></div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">التصنيف</div>
+              <div id="category" class="font-semibold text-gray-800 dark:text-gray-100">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">درجة التشابه</div>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                <div id="scoreBar" class="h-2 bg-primary" style="width:0%"></div>
+              </div>
+              <div id="scoreText" class="text-xs text-gray-500 dark:text-gray-400 mt-1">0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skeleton / Loading -->
+    <section id="loading" class="mt-8 hidden">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-6">
+          <div class="h-6 w-32 shimmer rounded mb-4"></div>
+          <div class="h-24 shimmer rounded"></div>
+        </div>
+        <div class="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-6">
+          <div class="h-6 w-40 shimmer rounded mb-4"></div>
+          <div class="h-8 shimmer rounded mb-3"></div>
+          <div class="h-2 shimmer rounded"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-sm text-gray-500 dark:text-gray-400">
+      هذا التطبيق تعليمي فقط ولا يغني عن زيارة الطبيب.
+    </footer>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+    const askBtn = $('#ask');
+    const qInput = $('#q');
+    const result = $('#result');
+    const loading = $('#loading');
+    const ans = $('#answer');
+    const matchedQ = $('#matchedQ');
+    const cat = $('#category');
+    const scoreBar = $('#scoreBar');
+    const scoreText = $('#scoreText');
+    const copyBtn = $('#copyAns');
+    const iconSend = $('#iconSend');
+    const btnText = $('#btnText');
+
+    function setLoading(state){
+      if(state){
+        result.classList.add('hidden');
+        loading.classList.remove('hidden');
+        askBtn.disabled = true;
+        askBtn.classList.add('opacity-70');
+        btnText.textContent = 'جارٍ البحث...';
+        iconSend.style.transform = 'translateX(4px)';
+      } else {
+        loading.classList.add('hidden');
+        askBtn.disabled = false;
+        askBtn.classList.remove('opacity-70');
+        btnText.textContent = 'إرسال';
+        iconSend.style.transform = 'translateX(0)';
+      }
+    }
+
+    async function ask(){
+      const query = qInput.value.trim();
+      if(!query){ qInput.focus(); return; }
+      setLoading(true);
+      try{
+        const r = await fetch('/api/answer', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await r.json();
+        // Render
+        ans.textContent = data.answer || '—';
+        matchedQ.textContent = data.matched_question || '—';
+        cat.textContent = data.category || '—';
+        const s = Number(data.score||0);
+        scoreText.textContent = s.toFixed(3);
+        const pct = Math.max(0, Math.min(1, (s + 1) / 2)) * 100; // لو السلم من -1..1
+        scoreBar.style.width = pct.toFixed(1) + '%';
+        result.classList.remove('hidden');
+      }catch(e){
+        ans.textContent = 'حدث خطأ في الاتصال بالخادم.';
+        matchedQ.textContent = String(e);
+        cat.textContent = '—';
+        scoreBar.style.width = '0%';
+        result.classList.remove('hidden');
+      }finally{
+        setLoading(false);
+      }
+    }
+
+    askBtn.addEventListener('click', ask);
+    qInput.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ ask(); }
+    });
+
+    copyBtn.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(ans.textContent || '');
+        copyBtn.textContent = '✓ تم النسخ';
+        setTimeout(()=>copyBtn.textContent='نسخ الإجابة', 1200);
+      }catch(_){}
+    });
+  </script>
+</body>
+</html>
